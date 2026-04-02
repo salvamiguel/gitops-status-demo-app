@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Status</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.5s ease;
+            background-color: #6b7280;
+            color: white;
+        }
+        .container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+        }
+        .status-icon { font-size: 4rem; margin-bottom: 1rem; }
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; font-weight: 700; }
+        .subtitle { font-size: 1.2rem; opacity: 0.9; margin-bottom: 2rem; }
+        .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .info-card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .info-card .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.8;
+            margin-bottom: 0.3rem;
+        }
+        .info-card .value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="status-icon">&#10003;</div>
+        <div class="version-badge" id="version">Loading...</div>
+        <h1>System Operational</h1>
+        <p class="subtitle">All systems are running normally</p>
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="label">Hostname</div>
+                <div class="value" id="hostname">-</div>
+            </div>
+            <div class="info-card">
+                <div class="label">Environment</div>
+                <div class="value" id="env">-</div>
+            </div>
+            <div class="info-card">
+                <div class="label">Uptime</div>
+                <div class="value" id="uptime">-</div>
+            </div>
+            <div class="info-card">
+                <div class="label">Color</div>
+                <div class="value" id="color">-</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        async function fetchStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                document.getElementById('version').textContent = data.version;
+                document.getElementById('hostname').textContent = data.hostname;
+                document.getElementById('env').textContent = data.env;
+                document.getElementById('uptime').textContent = data.uptime;
+                document.getElementById('color').textContent = data.color;
+                document.body.style.backgroundColor = data.color;
+            } catch (e) {
+                document.getElementById('version').textContent = 'Error loading status';
+            }
+        }
+        fetchStatus();
+        setInterval(fetchStatus, 5000);
+    </script>
+</body>
+</html>
