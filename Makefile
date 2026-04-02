@@ -1,12 +1,15 @@
 VERSION ?= dev
 
-.PHONY: run build docker-build docker-run clean
+.PHONY: run build test docker-build docker-run clean
 
 run:
 	go run main.go
 
 build:
 	CGO_ENABLED=0 go build -ldflags="-X main.Version=$(VERSION)" -o server .
+
+test:
+	go test -v -race ./...
 
 docker-build:
 	docker build --build-arg VERSION=$(VERSION) -t gitops-status-demo-app:$(VERSION) .
