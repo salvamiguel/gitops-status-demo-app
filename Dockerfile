@@ -1,4 +1,4 @@
-FROM golang:tip-alpine3.23 AS builder
+FROM golang:1.24-alpine AS builder
 ARG VERSION=dev
 WORKDIR /app
 COPY go.mod ./
